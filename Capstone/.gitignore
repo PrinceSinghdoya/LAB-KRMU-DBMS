@@ -1,0 +1,27 @@
+# Secrets and local configuration
+.env
+*.env
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Logs and databases
+*.log
+*.db
+*.sqlite3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated PDFs and temporary exports
+*.pdf
+!documentation/*.pdf

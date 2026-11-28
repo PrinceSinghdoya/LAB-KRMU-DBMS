@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Leaves{% endblock %}
+{% block page_title %}My Leave Requests{% endblock %}
+{% block page_subtitle %}Apply for leave and track approval status{% endblock %}
+{% block content %}
+<div class="card-soft" style="max-width:720px">
+  <h2>Apply for leave</h2>
+  <form method="post" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="col-md-6"><label class="form-label">Start date *</label><input class="form-control" type="date" name="start_date" required></div>
+    <div class="col-md-6"><label class="form-label">End date *</label><input class="form-control" type="date" name="end_date" required></div>
+    <div class="col-md-6"><label class="form-label">Leave type *</label><select class="form-select" name="leave_type"><option>Casual</option><option>Sick</option><option>Earned</option><option>Unpaid</option></select></div>
+    <div class="col-md-6"><label class="form-label">Reason *</label><input class="form-control" name="reason" maxlength="500" required></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Submit application</button></div>
+  </form>
+</div>
+<div class="card-soft"><h2>Leave history</h2><div class="table-responsive"><table class="data-table">
+  <thead><tr><th>Period</th><th>Type</th><th>Reason</th><th>Status</th><th>Applied</th><th>Decided</th></tr></thead>
+  <tbody>{% for l in leaves %}<tr><td>{{ l.start_date }} → {{ l.end_date }}</td><td>{{ l.leave_type }}</td><td>{{ l.reason }}</td><td><span class="badge-soft {{ 'green' if l.leave_status == 'Approved' else ('red' if l.leave_status == 'Rejected' else 'amber') }}">{{ l.leave_status }}</span></td><td>{{ l.applied_at }}</td><td>{{ l.decided_at or '—' }}</td></tr>
+  {% else %}<tr class="empty-row"><td colspan="6">No leave requests found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

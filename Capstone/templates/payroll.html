@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
+{% block page_title %}Payroll Management{% endblock %}
+{% block page_subtitle %}Generate monthly payroll, review slips and payment status{% endblock %}
+{% block content %}
+<div class="card-soft">
+  <form class="table-toolbar" method="get">
+    <div class="field"><label class="form-label">Month</label><select class="form-select" name="month">{% for m in range(1, 13) %}<option value="{{ m }}" {{ 'selected' if m == month }}>{{ '%02d'|format(m) }}</option>{% endfor %}</select></div>
+    <div class="field"><label class="form-label">Year</label><input class="form-control" type="number" name="year" value="{{ year }}" min="2000" max="2100"></div>
+    <div class="field"><button class="btn btn-primary" type="submit">Filter</button></div>
+    <div class="field"><a class="btn btn-outline-secondary" href="{{ url_for('admin.reports', type='summary', month=month, year=year) }}">Payroll summary</a></div>
+  </form>
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Records</div><div class="stat-value">{{ summary.total_employees_in_payroll or 0 }}</div></div></div></div>
+    <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Gross total</div><div class="stat-value small">{{ money(summary.total_gross_payroll) }}</div></div></div></div>
+    <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Tax total</div><div class="stat-value small">{{ money(summary.total_taxes) }}</div></div></div></div>
+    <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Net total</div><div class="stat-value small">{{ money(summary.total_net_payroll) }}</div></div></div></div>
+  </div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th>Employee</th><th>Department</th><th>Period</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Deductions</th><th class="num">Net</th><th>Status</th><th class="num">Actions</th></tr></thead>
+    <tbody>{% for p in payrolls %}<tr>
+      <td>{{ p.employee_name }}</td><td>{{ p.department }}</td><td>{{ '%02d'|format(p.month) }}/{{ p.year }}</td>
+      <td class="num">{{ money(p.gross_salary) }}</td><td class="num">{{ money(p.tax_amount) }}</td>
+      <td class="num">{{ money(p.total_deductions) }}</td><td class="num"><strong>{{ money(p.net_salary) }}</strong></td>
+      <td><span class="badge-soft {{ 'green' if p.payment_status == 'Paid' else 'amber' }}">{{ p.payment_status }}</span></td>
+      <td class="num"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.payroll_slip', payroll_id=p.payroll_id) }}">Slip</a>
+        {% if p.payment_status != 'Paid' %}<form method="post" class="d-inline" action="{{ url_for('admin.payroll_mark_paid', payroll_id=p.payroll_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-success" type="submit">Mark paid</button></form>{% endif %}</td>
+    </tr>{% else %}<tr class="empty-row"><td colspan="9">No payroll records for {{ month }}/{{ year }}. Generate payroll below.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card-soft">
+    <h2>Generate monthly payroll</h2><p class="card-muted">Runs inside one database transaction. Duplicate months are skipped automatically.</p>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="generate_month"><input type="hidden" name="user_id" value="{{ current_user_id }}"><input type="hidden" name="month" value="{{ month }}"><input type="hidden" name="year" value="{{ year }}"><button class="btn btn-primary" type="submit" data-confirm="Generate payroll for {{ month }}/{{ year }}?" onclick="return confirm(this.dataset.confirm)">Generate for {{ month }}/{{ year }}</button></form>
+  </div></div>
+  <div class="col-lg-6"><div class="card-soft">
+    <h2>Generate one employee</h2>
+    {% if employees %}<form method="post" class="row g-2"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="generate_one"><input type="hidden" name="user_id" value="{{ current_user_id }}"><div class="col-7"><select class="form-select" name="employee_id" required>{% for e in employees %}<option value="{{ e.employee_id }}">{{ e.employee_name }}</option>{% endfor %}</select></div><div class="col-5"><button class="btn btn-outline-primary w-100" type="submit">Generate single payroll</button></div></form>{% else %}<p class="card-muted">All active employees already have payroll for this month.</p>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

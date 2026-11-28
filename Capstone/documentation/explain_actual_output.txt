@@ -1,0 +1,6 @@
+--- BEFORE: no index on attendance_date ---
+id=1 | select_type=SIMPLE | table=a | type=ALL | possible_keys=None | key=None | key_len=None | ref=None | rows=650 | filtered=3.7 | Extra=Using where
+--- AFTER: idx_attendance_date exists ---
+id=1 | select_type=SIMPLE | table=a | type=range | possible_keys=idx_attendance_date | key=idx_attendance_date | key_len=3 | ref=None | rows=50 | filtered=33.33 | Extra=Using index condition; Using where
+--- LEAVE OVERLAP QUERY ---
+id=1 | select_type=SIMPLE | table=Leave | type=range | possible_keys=idx_leave_employee_dates | key=idx_leave_employee_dates | key_len=7 | ref=None | rows=1 | filtered=33.33 | Extra=Using where; Using index

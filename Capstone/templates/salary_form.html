@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Edit salary{% endblock %}
+{% block page_title %}Edit Salary Structure #{{ salary.salary_id }}{% endblock %}
+{% block page_subtitle %}Changes do not rewrite historical payroll snapshots{% endblock %}
+{% block content %}
+<div class="card-soft" style="max-width:680px">
+  <form method="post" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="col-md-6"><label class="form-label">Basic salary *</label><input class="form-control" type="number" step="0.01" name="basic_salary" value="{{ salary.basic_salary }}" required></div>
+    <div class="col-md-6"><label class="form-label">Allowances</label><input class="form-control" type="number" step="0.01" name="allowances" value="{{ salary.allowances }}"></div>
+    <div class="col-md-6"><label class="form-label">Deductions</label><input class="form-control" type="number" step="0.01" name="deductions" value="{{ salary.deductions }}"></div>
+    <div class="col-md-6"><label class="form-label">Effective from *</label><input class="form-control" type="date" name="effective_from" value="{{ salary.effective_from }}" required></div>
+    <div class="col-md-6"><label class="form-label">Effective to</label><input class="form-control" type="date" name="effective_to" value="{{ salary.effective_to or '' }}"></div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Save changes</button> <a class="btn btn-outline-secondary" href="{{ url_for('admin.salary') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

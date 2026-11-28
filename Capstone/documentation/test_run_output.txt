@@ -1,0 +1,25 @@
+test_01_valid_employee_creation (tests.test_app.IntegrationTests.test_01_valid_employee_creation) ... ok
+test_02_invalid_email (tests.test_app.IntegrationTests.test_02_invalid_email) ... ok
+test_03_duplicate_email (tests.test_app.IntegrationTests.test_03_duplicate_email) ... ok
+test_04_valid_attendance (tests.test_app.IntegrationTests.test_04_valid_attendance) ... ok
+test_05_duplicate_attendance (tests.test_app.IntegrationTests.test_05_duplicate_attendance) ... ok
+test_06_checkout_before_checkin (tests.test_app.IntegrationTests.test_06_checkout_before_checkin) ... ok
+test_07_negative_salary_rejected (tests.test_app.IntegrationTests.test_07_negative_salary_rejected) ... ok
+test_08_valid_salary_calculation (tests.test_app.IntegrationTests.test_08_valid_salary_calculation) ... ok
+test_09_invalid_leave_date_range (tests.test_app.IntegrationTests.test_09_invalid_leave_date_range) ... ok
+test_10_overlapping_approved_leave (tests.test_app.IntegrationTests.test_10_overlapping_approved_leave) ... ok
+test_11_duplicate_payroll_and_12_success (tests.test_app.IntegrationTests.test_11_duplicate_payroll_and_12_success) ... ok
+test_13_employee_own_salary (tests.test_app.IntegrationTests.test_13_employee_own_salary) ... ok
+test_14_employee_cannot_view_another_slip (tests.test_app.IntegrationTests.test_14_employee_cannot_view_another_slip) ... ok
+test_15_employee_blocked_from_hr_route (tests.test_app.IntegrationTests.test_15_employee_blocked_from_hr_route) ... ok
+test_16_hr_dashboard (tests.test_app.IntegrationTests.test_16_hr_dashboard) ... ok
+test_17_invalid_login (tests.test_app.IntegrationTests.test_17_invalid_login) ... ok
+test_18_logout (tests.test_app.IntegrationTests.test_18_logout) ... ok
+test_19_transaction_rollback (tests.test_app.IntegrationTests.test_19_transaction_rollback) ... ok
+test_20_empty_report_results (tests.test_app.IntegrationTests.test_20_empty_report_results) ... ok
+test_health (tests.test_app.IntegrationTests.test_health) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 8.954s
+
+OK

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Add' }} employee{% endblock %}
+{% block page_title %}{{ 'Edit Employee' if editing else 'Add New Employee' }}{% endblock %}
+{% block page_subtitle %}Fields marked * are required and validated on the server{% endblock %}
+{% block content %}
+<div class="card-soft" style="max-width:760px">
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="employee_name" value="{{ employee.employee_name or '' }}" required><div class="invalid-feedback">{{ errors.employee_name or '' }}</div></div>
+      <div class="col-md-6"><label class="form-label">Email *</label><input class="form-control" type="email" name="email" value="{{ employee.email or '' }}" required><div class="invalid-feedback">{{ errors.email or '' }}</div></div>
+      <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ employee.phone or '' }}"><div class="invalid-feedback">{{ errors.phone or '' }}</div></div>
+      <div class="col-md-6"><label class="form-label">Department *</label><select class="form-select" name="department" required><option value="">Select…</option>{% for d in departments %}<option value="{{ d }}" {{ 'selected' if employee.department == d }}>{{ d }}</option>{% endfor %}</select><div class="invalid-feedback">{{ errors.department or '' }}</div></div>
+      <div class="col-md-6"><label class="form-label">Designation *</label><input class="form-control" name="designation" value="{{ employee.designation or '' }}" required><div class="invalid-feedback">{{ errors.designation or '' }}</div></div>
+      <div class="col-md-6"><label class="form-label">Joining date *</label><input class="form-control" type="date" name="joining_date" value="{{ employee.joining_date or '' }}" required><div class="invalid-feedback">{{ errors.joining_date or '' }}</div></div>
+      <div class="col-md-6"><label class="form-label">Employment status *</label><select class="form-select" name="employment_status"><option value="Active" {{ 'selected' if employee.employment_status == 'Active' or not employee.employment_status }}>Active</option><option value="Inactive" {{ 'selected' if employee.employment_status == 'Inactive' }}>Inactive</option></select></div>
+    </div>
+    {% if errors %}<div class="alert alert-danger mt-3 py-2">Please correct the highlighted fields.</div>{% endif %}
+    <div class="mt-4 d-flex gap-2"><button class="btn btn-primary" type="submit">Save employee</button><a class="btn btn-outline-secondary" href="{{ url_for('admin.employees') }}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

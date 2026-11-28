@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_subtitle %}Filter and run the SQL reports against live data{% endblock %}
+{% block content %}
+<div class="card-soft">
+  <form class="table-toolbar" method="get">
+    <div class="field"><label class="form-label">Report</label><select class="form-select" name="type" onchange="this.form.submit()">
+      {% for value, label in [('attendance','Monthly Attendance'),('slip','Employee Salary Slip'),('late','Late Marks'),('summary','Payroll Summary'),('department','Department Payroll')] %}<option value="{{ value }}" {{ 'selected' if value == report_type }}>{{ label }}</option>{% endfor %}
+    </select></div>
+    <div class="field"><label class="form-label">Month</label><select class="form-select" name="month">{% for m in range(1, 13) %}<option value="{{ m }}" {{ 'selected' if m == month }}>{{ '%02d'|format(m) }}</option>{% endfor %}</select></div>
+    <div class="field"><label class="form-label">Year</label><input class="form-control" type="number" name="year" value="{{ year }}" min="2000" max="2100"></div>
+    {% if report_type == 'slip' %}<div class="field"><label class="form-label">Employee</label><select class="form-select" name="employee_id">{% for e in employees %}<option value="{{ e.employee_id }}">{{ e.employee_name }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field"><button class="btn btn-primary" type="submit">Run report</button></div>
+  </form>
+</div>
+
+<div class="card-soft">
+{% if report_type == 'attendance' %}
+  <h2>Report 1 · Monthly Attendance</h2>
+  <div class="table-responsive"><table class="data-table"><thead><tr><th>ID</th><th>Employee</th><th>Department</th><th class="num">Working days</th><th class="num">Present</th><th class="num">Absent</th><th class="num">Leave</th><th class="num">Late days</th><th class="num">Late minutes</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>#{{ r.employee_id }}</td><td>{{ r.employee_name }}</td><td>{{ r.department }}</td><td class="num">{{ r.total_working_days_recorded }}</td><td class="num">{{ r.present_days }}</td><td class="num">{{ r.absent_days }}</td><td class="num">{{ r.leave_days }}</td><td class="num">{{ r.late_days }}</td><td class="num">{{ r.total_late_minutes }}</td></tr>
+    {% else %}<tr class="empty-row"><td colspan="9">No attendance data for this period. (Genuine empty result.)</td></tr>{% endfor %}</tbody></table></div>
+{% elif report_type == 'late' %}
+  <h2>Report 3 · Late Marks</h2>
+  <div class="table-responsive"><table class="data-table"><thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Date</th><th>Check-in</th><th class="num">Late minutes</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>{{ r.employee_name }}</td><td>#{{ r.employee_id }}</td><td>{{ r.department }}</td><td>{{ r.attendance_date }}</td><td>{{ r.check_in }}</td><td class="num">{{ r.late_minutes }}</td></tr>
+    {% else %}<tr class="empty-row"><td colspan="6">No late arrivals in this period. (Genuine empty result.)</td></tr>{% endfor %}</tbody></table></div>
+{% elif report_type == 'summary' %}
+  <h2>Report 4 · Payroll Summary</h2>
+  <div class="row g-3">{% for label, key, cls in [('Employees in payroll','total_employees_in_payroll','blue'),('Employees paid','total_employees_paid','green'),('Gross payroll','total_gross_payroll','blue'),('Taxes','total_taxes','amber'),('Deductions','total_deductions','amber'),('Net payroll','total_net_payroll','green')] %}<div class="col-6 col-lg-4"><div class="stat-card"><div><div class="stat-label">{{ label }}</div><div class="stat-value small">{{ money(summary.get(key)) if 'payroll' in key or 'taxes' in key or 'Deductions' in label else (summary.get(key) or 0) }}</div></div></div></div>{% endfor %}</div>
+{% elif report_type == 'department' %}
+  <h2>Report 5 · Department Payroll</h2>
+  <div class="table-responsive"><table class="data-table"><thead><tr><th>Department</th><th class="num">Employees</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Deductions</th><th class="num">Net</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>{{ r.department }}</td><td class="num">{{ r.employee_count }}</td><td class="num">{{ money(r.total_gross_salary) }}</td><td class="num">{{ money(r.total_tax) }}</td><td class="num">{{ money(r.total_deductions) }}</td><td class="num">{{ money(r.total_net_salary) }}</td></tr>
+    {% else %}<tr class="empty-row"><td colspan="6">No payroll data for this period. (Genuine empty result.)</td></tr>{% endfor %}</tbody></table></div>
+{% elif report_type == 'slip' %}
+  <h2>Report 2 · Employee Salary Slip</h2>
+  {% for s in slips %}<div class="row g-3"><div class="col-md-6"><table class="data-table"><tbody>
+    <tr><th>Employee</th><td>{{ s.employee_name }} (#{{ s.employee_id }})</td></tr><tr><th>Department</th><td>{{ s.department }}</td></tr>
+    <tr><th>Designation</th><td>{{ s.designation }}</td></tr><tr><th>Period</th><td>{{ '%02d'|format(s.payroll_month) }}/{{ s.payroll_year }}</td></tr>
+    </tbody></table></div><div class="col-md-6"><table class="data-table"><tbody>
+    <tr><th>Basic</th><td class="num">{{ money(s.basic_salary) }}</td></tr><tr><th>Allowances</th><td class="num">{{ money(s.allowances) }}</td></tr>
+    <tr><th>Gross</th><td class="num">{{ money(s.gross_salary) }}</td></tr><tr><th>Tax</th><td class="num">{{ money(s.tax_amount) }}</td></tr>
+    <tr><th>Deductions</th><td class="num">{{ money(s.deductions) }}</td></tr><tr><th>Net</th><td class="num"><strong>{{ money(s.net_salary) }}</strong></td></tr>
+    </tbody></table></div></div>{% else %}<p class="card-muted">No slip found for the selected employee and period. (Genuine empty result.)</p>{% endfor %}
+{% endif %}
+</div>
+{% endblock %}

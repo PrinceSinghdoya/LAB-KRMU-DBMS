@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Salary Slip{% endblock %}
+{% block page_title %}Salary Slip{% endblock %}
+{% block page_subtitle %}Payroll period {{ '%02d'|format(slip.payroll_month) }}/{{ slip.payroll_year }}{% endblock %}
+{% block content %}
+<div class="slip-sheet">
+  <div class="slip-head">
+    <div><h2>NovaTech Solutions</h2><div class="card-muted">Payroll &amp; Attendance Management System · Fictional demo organisation</div></div>
+    <div style="text-align:right"><h3>PAYSLIP</h3><div class="card-muted">Generated {{ slip.generated_at }}</div></div>
+  </div>
+  <div class="slip-meta">
+    <div><small>Employee name</small><strong>{{ slip.employee_name }}</strong></div>
+    <div><small>Employee ID</small><strong>#{{ slip.employee_id }}</strong></div>
+    <div><small>Department</small><strong>{{ slip.department }}</strong></div>
+    <div><small>Designation</small><strong>{{ slip.designation }}</strong></div>
+    <div><small>Payroll month</small><strong>{{ '%02d'|format(slip.payroll_month) }} / {{ slip.payroll_year }}</strong></div>
+    <div><small>Payment status</small><strong>{{ slip.payment_status }}</strong></div>
+  </div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th>Earnings</th><th class="num">Amount</th><th>Deductions</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>Basic salary</td><td class="num">{{ money(slip.basic_salary) }}</td><td>Tax (educational example)</td><td class="num">{{ money(slip.tax_amount) }}</td></tr>
+      <tr><td>Allowances</td><td class="num">{{ money(slip.allowances) }}</td><td>Other deductions</td><td class="num">{{ money(slip.deductions) }}</td></tr>
+      <tr class="slip-total"><td>Gross salary</td><td class="num">{{ money(slip.gross_salary) }}</td><td>Net salary</td><td class="num">{{ money(slip.net_salary) }}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="card-muted mt-3">Tax is calculated by the stored function <code>fn_CalculateTax</code> using configurable educational parameters. It is not statutory tax advice.</p>
+  <div class="no-print mt-4 d-flex gap-2"><button class="btn btn-primary" onclick="printSlip()"><i class="bi bi-printer"></i> Print / save as PDF</button><a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Back</a></div>
+</div>
+{% endblock %}

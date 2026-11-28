@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My Attendance{% endblock %}
+{% block page_title %}My Attendance{% endblock %}
+{% block page_subtitle %}Only your own records are returned by the server{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Recorded (30d)</div><div class="stat-value">{{ summary.recorded or 0 }}</div></div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Present</div><div class="stat-value">{{ summary.present or 0 }}</div></div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Absent</div><div class="stat-value">{{ summary.absent or 0 }}</div></div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div><div class="stat-label">Late minutes</div><div class="stat-value">{{ summary.late_minutes or 0 }}</div></div></div></div>
+</div>
+<div class="card-soft"><div class="table-responsive"><table class="data-table" id="myAttendance">
+  <thead><tr><th>Date</th><th>Status</th><th>Check-in</th><th>Check-out</th><th class="num">Late minutes</th></tr></thead>
+  <tbody>{% for a in attendance %}<tr><td>{{ a.attendance_date }}</td><td><span class="badge-soft {{ 'green' if a.status == 'Present' else ('amber' if a.status in ('Leave','HalfDay') else 'red') }}">{{ a.status }}</span></td><td>{{ a.check_in or '—' }}</td><td>{{ a.check_out or '—' }}</td><td class="num">{{ a.late_minutes }}</td></tr>
+  {% else %}<tr class="empty-row"><td colspan="5">No attendance records found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

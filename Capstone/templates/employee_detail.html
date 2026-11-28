@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ employee.employee_name }}{% endblock %}
+{% block page_title %}{{ employee.employee_name }}{% endblock %}
+{% block page_subtitle %}Employee #{{ employee.employee_id }} · {{ employee.department }} · {{ employee.designation }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card-soft">
+    <h3>Profile</h3>
+    <table class="data-table"><tbody>
+      <tr><th>Email</th><td>{{ employee.email }}</td></tr><tr><th>Phone</th><td>{{ employee.phone or '—' }}</td></tr>
+      <tr><th>Joined</th><td>{{ employee.joining_date }}</td></tr><tr><th>Status</th><td><span class="badge-soft {{ 'green' if employee.employment_status == 'Active' else 'red' }}">{{ employee.employment_status }}</span></td></tr>
+    </tbody></table>
+    <div class="d-flex gap-2 mt-3"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.employee_edit', employee_id=employee.employee_id) }}">Edit</a>
+      {% if employee.employment_status == 'Active' %}<form method="post" data-confirm="Deactivate this employee?" action="{{ url_for('admin.employee_deactivate', employee_id=employee.employee_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>{% endif %}</div>
+  </div></div>
+  <div class="col-lg-8"><div class="card-soft">
+    <h3>Salary history</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Effective from</th><th>Basic</th><th>Allowances</th><th>Deductions</th></tr></thead><tbody>
+      {% for s in salary_history %}<tr><td>{{ s.effective_from }}</td><td>{{ money(s.basic_salary) }}</td><td>{{ money(s.allowances) }}</td><td>{{ money(s.deductions) }}</td></tr>{% else %}<tr class="empty-row"><td colspan="4">No salary records.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div></div>
+</div>
+<div class="row g-3 mt-1">
+  <div class="col-lg-6"><div class="card-soft"><h3>Recent attendance</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Status</th><th>Check-in</th><th>Late</th></tr></thead><tbody>
+    {% for a in recent_attendance %}<tr><td>{{ a.attendance_date }}</td><td>{{ a.status }}</td><td>{{ a.check_in or '—' }}</td><td>{{ a.late_minutes }}</td></tr>{% else %}<tr class="empty-row"><td colspan="4">No attendance records.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="card-soft"><h3>Leave history</h3><div class="table-responsive"><table class="data-table"><thead><tr><th>Period</th><th>Type</th><th>Status</th></tr></thead><tbody>
+    {% for l in leave_history %}<tr><td>{{ l.start_date }} → {{ l.end_date }}</td><td>{{ l.leave_type }}</td><td><span class="badge-soft {{ 'green' if l.leave_status == 'Approved' else ('red' if l.leave_status == 'Rejected' else 'amber') }}">{{ l.leave_status }}</span></td></tr>{% else %}<tr class="empty-row"><td colspan="3">No leave requests.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+PASS 200 /admin/dashboard
+PASS 200 /admin/employees
+PASS 200 /admin/employees/new
+PASS 200 /admin/employees/2
+PASS 200 /admin/employees/2/edit
+PASS 200 /admin/attendance
+PASS 200 /admin/attendance?month=10&year=2026
+PASS 200 /admin/leaves
+PASS 200 /admin/leaves?status=Approved
+PASS 200 /admin/salary
+PASS 200 /admin/salary/1/edit
+PASS 200 /admin/payroll
+PASS 200 /admin/payroll?month=10&year=2026
+PASS 200 /admin/reports?type=attendance&month=10&year=2026
+PASS 200 /admin/reports?type=late&month=10&year=2026
+PASS 200 /admin/reports?type=summary&month=10&year=2026
+PASS 200 /admin/reports?type=department&month=10&year=2026
+PASS 200 /admin/reports?type=slip&month=10&year=2026&employee_id=2
+PASS 302 approve leave
+PASS 200 /employee/dashboard
+PASS 200 /employee/attendance
+PASS 200 /employee/leaves
+PASS 200 /employee/salary
+PASS 200 /employee/payroll/2/slip
+PASS 302 employee leave apply
+
+25/25 route checks passed

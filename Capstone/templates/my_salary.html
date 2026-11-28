@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My Salary{% endblock %}
+{% block page_title %}My Salary &amp; Payslips{% endblock %}
+{% block page_subtitle %}Your own salary structures and payroll records only{% endblock %}
+{% block content %}
+<div class="card-soft"><h2>Salary history</h2><div class="table-responsive"><table class="data-table">
+  <thead><tr><th>Effective from</th><th>Effective to</th><th class="num">Basic</th><th class="num">Allowances</th><th class="num">Deductions</th></tr></thead>
+  <tbody>{% for s in history %}<tr><td>{{ s.effective_from }}</td><td>{{ s.effective_to or 'Current' }}</td><td class="num">{{ money(s.basic_salary) }}</td><td class="num">{{ money(s.allowances) }}</td><td class="num">{{ money(s.deductions) }}</td></tr>
+  {% else %}<tr class="empty-row"><td colspan="5">No salary records.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<div class="card-soft"><h2>My payslips</h2><div class="table-responsive"><table class="data-table">
+  <thead><tr><th>Period</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Net</th><th>Status</th><th class="num">Action</th></tr></thead>
+  <tbody>{% for p in payrolls %}<tr><td>{{ '%02d'|format(p.month) }}/{{ p.year }}</td><td class="num">{{ money(p.gross_salary) }}</td><td class="num">{{ money(p.tax_amount) }}</td><td class="num">{{ money(p.net_salary) }}</td><td><span class="badge-soft {{ 'green' if p.payment_status == 'Paid' else 'amber' }}">{{ p.payment_status }}</span></td><td class="num"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('employee.payroll_slip', payroll_id=p.payroll_id) }}">View slip</a></td></tr>
+  {% else %}<tr class="empty-row"><td colspan="6">No payroll records.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

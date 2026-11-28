@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Management{% endblock %}
+{% block page_subtitle %}Approve or reject employee leave applications{% endblock %}
+{% block content %}
+<div class="card-soft">
+  <form class="table-toolbar" method="get">
+    <div class="field"><label class="form-label">Status</label><select class="form-select" name="status" onchange="this.form.submit()">{% for s in statuses %}<option {{ 'selected' if s == status_filter }}>{{ s }}</option>{% endfor %}</select></div>
+  </form>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th>Employee</th><th>Period</th><th>Type</th><th>Reason</th><th>Status</th><th>Decided by</th><th class="num">Action</th></tr></thead>
+    <tbody>
+      {% for l in leaves %}<tr>
+        <td><strong>{{ l.employee_name }}</strong><div class="card-muted">{{ l.department }}</div></td>
+        <td>{{ l.start_date }} → {{ l.end_date }}</td><td>{{ l.leave_type }}</td><td>{{ l.reason }}</td>
+        <td><span class="badge-soft {{ 'green' if l.leave_status == 'Approved' else ('red' if l.leave_status == 'Rejected' else 'amber') }}">{{ l.leave_status }}</span></td>
+        <td>{{ l.decided_by_name or '—' }}</td>
+        <td class="num">{% if l.leave_status == 'Pending' %}
+          <form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="leave_id" value="{{ l.leave_id }}"><input type="hidden" name="decision" value="approve"><input type="hidden" name="decided_by" value="{{ current_user_id }}"><button class="btn btn-sm btn-primary" type="submit">Approve</button></form>
+          <form method="post" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="leave_id" value="{{ l.leave_id }}"><input type="hidden" name="decision" value="reject"><input type="hidden" name="decided_by" value="{{ current_user_id }}"><button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+        {% else %}<span class="card-muted">{{ l.decided_at or '—' }}</span>{% endif %}</td>
+      </tr>{% else %}<tr class="empty-row"><td colspan="7">No leave requests in this category.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

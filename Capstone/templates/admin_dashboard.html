@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}HR Dashboard{% endblock %}
+{% block page_title %}HR Dashboard{% endblock %}
+{% block page_subtitle %}Workforce overview for today's operations{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-4 col-xl-2"><div class="stat-card"><span class="stat-icon blue"><i class="bi bi-people"></i></span><div><div class="stat-label">Total employees</div><div class="stat-value">{{ stats.total_employees }}</div><div class="stat-foot">Active records</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xl-2"><div class="stat-card"><span class="stat-icon green"><i class="bi bi-person-check"></i></span><div><div class="stat-label">Present today</div><div class="stat-value">{{ stats.present_today }}</div><div class="stat-foot">Checked in</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xl-2"><div class="stat-card"><span class="stat-icon red"><i class="bi bi-person-x"></i></span><div><div class="stat-label">Absent today</div><div class="stat-value">{{ stats.absent_today }}</div><div class="stat-foot">Marked absent</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xl-2"><div class="stat-card"><span class="stat-icon amber"><i class="bi bi-calendar2"></i></span><div><div class="stat-label">On leave</div><div class="stat-value">{{ stats.on_leave_today }}</div><div class="stat-foot">Approved leave</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xl-2"><div class="stat-card"><span class="stat-icon blue"><i class="bi bi-wallet2"></i></span><div><div class="stat-label">Total payroll</div><div class="stat-value small">{{ money(stats.total_payroll) }}</div><div class="stat-foot">Net · {{ stats.payroll_period }}</div></div></div></div>
+  <div class="col-6 col-lg-4 col-xl-2"><div class="stat-card"><span class="stat-icon amber"><i class="bi bi-inbox"></i></span><div><div class="stat-label">Pending leaves</div><div class="stat-value">{{ stats.pending_leaves }}</div><div class="stat-foot">Awaiting review</div></div></div></div>
+</div>
+
+<div class="chart-grid mb-4">
+  <div class="card-soft"><h2>Monthly attendance trend</h2><p class="card-muted">Present, absent and leave records in {{ year }}</p><div class="chart-box"><canvas id="attendanceChart"></canvas></div></div>
+  <div class="card-soft"><h2>Department distribution</h2><p class="card-muted">Active employees by department</p><div class="chart-box"><canvas id="departmentChart"></canvas></div></div>
+</div>
+
+<div class="two-col">
+  <div class="card-soft"><h2>Payroll trend</h2><p class="card-muted">Gross and net payroll by month · {{ year }}</p><div class="chart-box"><canvas id="payrollChart"></canvas></div></div>
+  <div class="card-soft">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h2>Pending leaves</h2><a href="{{ url_for('admin.leaves') }}" class="btn btn-sm btn-outline-secondary">Review all</a></div>
+    <div class="table-responsive"><table class="data-table"><thead><tr><th>Employee</th><th>Period</th><th>Type</th></tr></thead><tbody>
+      {% for leave in pending_leaves %}
+      <tr><td>{{ leave.employee_name }}<div class="card-muted">{{ leave.department }}</div></td><td>{{ leave.start_date }} → {{ leave.end_date }}</td><td><span class="badge-soft grey">{{ leave.leave_type }}</span></td></tr>
+      {% else %}<tr class="empty-row"><td colspan="3">No pending leave requests.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+makeChart('attendanceChart', {
+  type: 'line',
+  data: { labels: {{ attendance_trend.labels|tojson }}, datasets: [
+    { label: 'Present', data: {{ attendance_trend.present|tojson }}, borderColor: chartColor('green'), backgroundColor: chartColor('green-soft'), tension: .3, fill: true, pointRadius: 2 },
+    { label: 'Absent', data: {{ attendance_trend.absent|tojson }}, borderColor: chartColor('red'), tension: .3, pointRadius: 2 },
+    { label: 'Leave', data: {{ attendance_trend.leave|tojson }}, borderColor: chartColor('amber'), tension: .3, pointRadius: 2 }
+  ]}
+});
+makeChart('payrollChart', {
+  type: 'bar',
+  data: { labels: {{ payroll_trend.labels|tojson }}, datasets: [
+    { label: 'Gross', data: {{ payroll_trend.gross|tojson }}, backgroundColor: chartColor('blue-soft'), borderRadius: 4 },
+    { label: 'Net', data: {{ payroll_trend.net|tojson }}, backgroundColor: chartColor('blue'), borderRadius: 4 }
+  ]}
+});
+makeChart('departmentChart', {
+  type: 'doughnut',
+  data: { labels: {{ departments.labels|tojson }}, datasets: [{ data: {{ departments.data|tojson }}, backgroundColor: ['blue', 'green', 'amber', 'purple', 'teal', 'red'].map(chartColor) }] },
+  options: { cutout: '66%', plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

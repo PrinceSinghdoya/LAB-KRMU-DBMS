@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Salary Structure{% endblock %}
+{% block page_title %}Salary Structure Management{% endblock %}
+{% block page_subtitle %}Maintain basic pay, allowances, deductions and effective dates{% endblock %}
+{% block content %}
+<div class="card-soft">
+  <h2>Salary history</h2><div class="table-responsive"><table class="data-table">
+    <thead><tr><th>Employee</th><th>Department</th><th class="num">Basic</th><th class="num">Allowances</th><th class="num">Deductions</th><th>Effective from</th><th class="num">Action</th></tr></thead>
+    <tbody>{% for s in salaries %}<tr>
+      <td>{{ s.employee_name }}</td><td>{{ s.department }}</td><td class="num">{{ money(s.basic_salary) }}</td>
+      <td class="num">{{ money(s.allowances) }}</td><td class="num">{{ money(s.deductions) }}</td><td>{{ s.effective_from }}</td>
+      <td class="num"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin.salary_edit', salary_id=s.salary_id) }}">Edit</a></td>
+    </tr>{% else %}<tr class="empty-row"><td colspan="7">No salary structures recorded.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="card-soft" style="max-width:780px">
+  <h2>Add salary structure</h2>
+  <form method="post" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="col-md-6"><label class="form-label">Employee *</label><select class="form-select" name="employee_id" required>{% for e in employees %}<option value="{{ e.employee_id }}">{{ e.employee_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Effective from *</label><input class="form-control" type="date" name="effective_from" required></div>
+    <div class="col-md-4"><label class="form-label">Basic salary *</label><input class="form-control" type="number" step="0.01" name="basic_salary" required></div>
+    <div class="col-md-4"><label class="form-label">Allowances</label><input class="form-control" type="number" step="0.01" name="allowances" value="0"></div>
+    <div class="col-md-4"><label class="form-label">Deductions</label><input class="form-control" type="number" step="0.01" name="deductions" value="0"></div>
+    <div class="col-md-6"><label class="form-label">Effective to (optional)</label><input class="form-control" type="date" name="effective_to"></div>
+    <div class="col-md-6 align-self-end"><button class="btn btn-primary" type="submit">Save structure</button></div>
+  </form>
+</div>
+{% endblock %}

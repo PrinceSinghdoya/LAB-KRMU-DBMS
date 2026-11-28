@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block page_subtitle %}Your personal attendance, leave and payroll overview{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4"><div class="stat-card"><span class="stat-icon blue"><i class="bi bi-person-badge"></i></span><div><div class="stat-label">Department</div><div class="stat-value small">{{ profile.department }}</div><div class="stat-foot">{{ profile.designation }}</div></div></div></div>
+  <div class="col-md-4"><div class="stat-card"><span class="stat-icon green"><i class="bi bi-calendar-check"></i></span><div><div class="stat-label">Present · last 30 days</div><div class="stat-value">{{ summary.present or 0 }}</div><div class="stat-foot">{{ summary.recorded or 0 }} days recorded</div></div></div></div>
+  <div class="col-md-4"><div class="stat-card"><span class="stat-icon amber"><i class="bi bi-clock-history"></i></span><div><div class="stat-label">Late minutes</div><div class="stat-value">{{ summary.late_minutes or 0 }}</div><div class="stat-foot">Absent {{ summary.absent or 0 }} · Leave {{ summary.on_leave or 0 }}</div></div></div></div>
+</div>
+<div class="two-col mt-1">
+  <div class="card-soft"><h2>My profile</h2><table class="data-table"><tbody>
+    <tr><th>Employee ID</th><td>#{{ profile.employee_id }}</td></tr><tr><th>Email</th><td>{{ profile.email }}</td></tr>
+    <tr><th>Phone</th><td>{{ profile.phone or '—' }}</td></tr><tr><th>Joining date</th><td>{{ profile.joining_date }}</td></tr>
+  </tbody></table><a class="btn btn-sm btn-outline-secondary mt-3" href="{{ url_for('employee.attendance') }}">View full attendance</a></div>
+  <div class="card-soft"><h2>Recent leave requests</h2><div class="table-responsive"><table class="data-table"><thead><tr><th>Period</th><th>Type</th><th>Status</th></tr></thead><tbody>
+    {% for l in leaves %}<tr><td>{{ l.start_date }} → {{ l.end_date }}</td><td>{{ l.leave_type }}</td><td><span class="badge-soft {{ 'green' if l.leave_status == 'Approved' else ('red' if l.leave_status == 'Rejected' else 'amber') }}">{{ l.leave_status }}</span></td></tr>
+    {% else %}<tr class="empty-row"><td colspan="3">No leave requests yet.</td></tr>{% endfor %}</tbody></table></div><a class="btn btn-sm btn-primary mt-3" href="{{ url_for('employee.leaves') }}">Apply for leave</a></div>
+</div>
+<div class="card-soft"><h2>My salary structures &amp; slips</h2><div class="row g-3">
+  <div class="col-md-6"><h3 class="h6 card-muted">Salary history</h3><table class="data-table"><thead><tr><th>Effective from</th><th class="num">Basic</th><th class="num">Allowances</th></tr></thead><tbody>{% for s in salary_history %}<tr><td>{{ s.effective_from }}</td><td class="num">{{ money(s.basic_salary) }}</td><td class="num">{{ money(s.allowances) }}</td></tr>{% else %}<tr class="empty-row"><td colspan="3">No records.</td></tr>{% endfor %}</tbody></table></div>
+  <div class="col-md-6"><h3 class="h6 card-muted">Latest payrolls</h3><table class="data-table"><thead><tr><th>Period</th><th class="num">Net</th><th>Slip</th></tr></thead><tbody>{% for p in payrolls %}<tr><td>{{ '%02d'|format(p.month) }}/{{ p.year }}</td><td class="num">{{ money(p.net_salary) }}</td><td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('employee.payroll_slip', payroll_id=p.payroll_id) }}">View</a></td></tr>{% else %}<tr class="empty-row"><td colspan="3">No payroll records.</td></tr>{% endfor %}</tbody></table></div>
+</div></div>
+{% endblock %}
